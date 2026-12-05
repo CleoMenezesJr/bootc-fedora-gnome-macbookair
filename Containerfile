@@ -30,7 +30,7 @@ if ! dnf5 -y install "kernel-devel-${KERNEL_VERSION}" --refresh; then
 fi
 
 echo "▸ Installing build tools"
-dnf5 -y install akmods git make gcc
+dnf5 -y install akmods git make gcc which
 
 # ── Broadcom WiFi (from RPMFusion Non-Free) ──
 echo "▸ Enabling RPMFusion Non-Free repository"
