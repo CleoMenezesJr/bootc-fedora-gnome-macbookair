@@ -1,6 +1,6 @@
 # bootc-fedora-gnome-macbookair
 
-Immutable Fedora 44 image with GNOME Shell, tailored for MacBook Air hardware. Automated daily builds via GitHub Actions.
+Immutable Fedora 45 image with GNOME Shell 51, tailored for MacBook Air hardware. Automated daily builds via GitHub Actions.
 
 > **Tested on:** MacBook Air A1466 (Mid 2012 – 2017)
 
@@ -8,13 +8,13 @@ Immutable Fedora 44 image with GNOME Shell, tailored for MacBook Air hardware. A
 
 | Component | Details |
 |-----------|---------|
-| **Base** | Fedora Linux 44 (`quay.io/fedora/fedora-bootc:44`) |
-| **Desktop** | GNOME Shell (minimal install, no weak deps) |
+| **Base** | Fedora Linux 45 (`quay.io/fedora/fedora-bootc:45`) |
+| **Desktop** | GNOME Shell 51 (minimal install, no weak deps) |
 | **WiFi** | Broadcom `akmod-wl` via RPMFusion Non-Free |
 | **Camera** | FaceTimeHD via [mulderje/facetimehd-kmod](https://copr.fedorainfracloud.org/coprs/mulderje/facetimehd-kmod/) COPR + [firmware](https://github.com/patjak/facetimehd-firmware) |
 | **Filesystem** | Btrfs with subvolumes (root, var, home) |
 | **Timezone** | America/Santiago (Chile) |
-| **Fan Control** | [`mbpfan`](https://github.com/linux-on-mac/mbpfan) (built from source v2.4.0) |
+| **Fan Control** | [`mbpfan`](https://github.com/linux-on-mac/mbpfan) (built from source v2.5.0) |
 | **Video Accel** | `libva-intel-media-driver` (VA-API) |
 | **Flatpaks** | User-level (`--user`) via first-login bootstrap |
 
