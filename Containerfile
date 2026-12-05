@@ -1,6 +1,6 @@
 # =============================================================================
 # bootc-fedora-gnome-macbookair
-# Immutable Fedora 44 + GNOME Shell image tailored for MacBook Air hardware.
+# Immutable Fedora 45 + GNOME Shell 51 image tailored for MacBook Air hardware.
 # Includes Broadcom WiFi, FaceTimeHD camera, and MacBook-specific optimizations.
 # =============================================================================
 
@@ -8,7 +8,7 @@
 # Build Broadcom WiFi (akmod-wl) and FaceTimeHD camera (akmod-facetimehd)
 # in an isolated builder so build-only deps don't pollute the final image.
 ARG BASE_IMAGE=quay.io/fedora/fedora-bootc
-ARG FEDORA_VERSION=44
+ARG FEDORA_VERSION=45
 
 FROM ${BASE_IMAGE}:${FEDORA_VERSION} AS builder
 
@@ -306,9 +306,9 @@ cd /tmp/weather-oclock
 make install DESTDIR=/
 cd / && rm -rf /tmp/weather-oclock
 
-# ── Install mbpfan v2.4.0 from source (missing in Fedora 44 repos) ──
-echo "▸ Installing mbpfan v2.4.0 from source"
-git clone --depth 1 --branch v2.4.0 https://github.com/linux-on-mac/mbpfan.git /tmp/mbpfan
+# ── Install mbpfan v2.5.0 from source (missing in Fedora repos) ──
+echo "▸ Installing mbpfan v2.5.0 from source"
+git clone --depth 1 --branch v2.5.0 https://github.com/linux-on-mac/mbpfan.git /tmp/mbpfan
 cd /tmp/mbpfan
 make
 make install
@@ -344,11 +344,13 @@ cat > /etc/dconf/db/local.d/01-gnome-software <<'DCONF_SOFTWARE'
 download-updates=false
 apply-updates=false
 DCONF_SOFTWARE
-# Mutter experimental features: KMS modifiers for better i915 performance,
-# autoclose Xwayland when no X11 apps, per-monitor fractional scaling
+# Mutter experimental features (GNOME 51 schema): individual boolean keys.
+# scale-monitor-framebuffer promoted to stable in GNOME 50 — no longer needed.
+# kms-modifiers: i915 performance; autoclose-xwayland: terminate when no X11 clients.
 cat > /etc/dconf/db/local.d/03-mutter <<'DCONF_MUTTER'
-[org/gnome/mutter]
-experimental-features=['scale-monitor-framebuffer', 'kms-modifiers', 'autoclose-xwayland']
+[org/gnome/mutter/experimental]
+kms-modifiers=true
+autoclose-xwayland=true
 DCONF_MUTTER
 # Font rendering: RGBA subpixel for non-Retina 1366x768 display
 cat > /etc/dconf/db/local.d/04-fonts <<'DCONF_FONTS'
