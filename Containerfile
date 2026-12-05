@@ -406,6 +406,10 @@ systemctl mask \
 
 # Enable system-wide hardware services
 # powertop.service removed — replaced by tuned custom profile
+# cups.socket/cups.path: socket-activated printing — cupsd only starts when
+# printing or discovering, keeping idle RAM free (matches Fedora defaults).
+# cups-browsed intentionally left disabled (RCE CVEs); driverless IPP
+# Everywhere works via CUPS temporary queues + avahi/nss-mdns discovery.
 systemctl enable \
  mbpfan.service \
  tuned.service \
@@ -414,7 +418,9 @@ systemctl enable \
  wl-suspend.service \
  sleep-helpers.service \
  lid-wakeup-guard.service \
- resume-lighter.service
+ resume-lighter.service \
+ cups.socket \
+ cups.path
 
 # ── PAM: disable fingerprint auth when fprintd-pam is not installed ──
 # The base image ships authselect profile "local" with "with-fingerprint"

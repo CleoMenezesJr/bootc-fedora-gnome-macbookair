@@ -39,6 +39,11 @@ popt
 zram-generator-defaults
 zip
 
+# ── Printing (CUPS + driverless/IPP Everywhere) ────────────────────
+cups
+cups-filters
+nss-mdns
+
 # ── Input method support ───────────────────────────────────────────
 ibus-gtk4
 ibus-typing-booster

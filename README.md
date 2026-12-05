@@ -16,6 +16,7 @@ Immutable Fedora 45 image with GNOME Shell 51, tailored for MacBook Air hardware
 | **Timezone** | America/Santiago (Chile) |
 | **Fan Control** | [`mbpfan`](https://github.com/linux-on-mac/mbpfan) (built from source v2.5.0) |
 | **Video Accel** | `libva-intel-media-driver` (VA-API) |
+| **Printing** | CUPS (socket-activated) + `cups-filters`, driverless IPP Everywhere via Avahi/`nss-mdns` |
 | **Flatpaks** | User-level (`--user`) via first-login bootstrap |
 
 ## File Structure
