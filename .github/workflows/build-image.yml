@@ -2,8 +2,14 @@ name: Build and Push Bootc Image
 
 on:
   schedule:
-    # Daily at 02:00 UTC (22:00 Chile time)
-    - cron: '0 2 * * *'
+    # Twice daily, ~12h apart. Fedora publishes a new kernel to the `updates`
+    # repo before it rebuilds the fedora-bootc base image, so for a few hours
+    # the base kernel lags the repo and `kernel-devel-<base_kver>` is briefly
+    # unavailable, breaking the module build. A single daily run that lands in
+    # that window fails until manually re-run; a second run ~12h later usually
+    # catches the republished (aligned) base image on its own.
+    - cron: '0 2 * * *'   # 02:00 UTC (22:00 Chile time)
+    - cron: '0 14 * * *'  # 14:00 UTC (10:00/11:00 Chile time)
   push:
     branches:
       - main
