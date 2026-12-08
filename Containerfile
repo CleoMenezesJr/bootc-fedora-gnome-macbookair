@@ -117,6 +117,9 @@ COPY --chmod=755 lid-wakeup-guard.sh /usr/bin/lid-wakeup-guard.sh
 COPY lid-wakeup-guard.service /usr/lib/systemd/system/lid-wakeup-guard.service
 # ── Udev: re-enable LID0 wakeup when lid opens ──
 COPY 93-lid-wakeup.rules /usr/lib/udev/rules.d/93-lid-wakeup.rules
+# ── zram: zstd compression + VM tuning for in-memory swap ──
+COPY zram-generator.conf /usr/lib/systemd/zram-generator.conf.d/macbook.conf
+COPY sysctl-zram.conf /usr/lib/sysctl.d/99-zram.conf
 # ── Fan control: custom mbpfan curve for A1466 ──
 COPY mbpfan.conf /etc/mbpfan.conf
 # ── Power management: tuned custom profile ──
@@ -141,36 +144,36 @@ fi
 
 # ── Kernel Arguments: ACPI OSI hacks for MacBook hardware ──
 # Declaring kernel arguments via bootc-native configuration files.
+# "acpi_osi=!Windows 2012" was dropped: the space split it into
+# "acpi_osi=!Windows" (no-op) + unknown "2012", so it never took effect.
 mkdir -p /usr/lib/bootc/kargs.d/
 cat > /usr/lib/bootc/kargs.d/10-macbook.toml <<'KARGS'
-kargs = ["acpi_osi=!Darwin", "acpi_osi=!Windows 2012"]
+kargs = ["acpi_osi=!Darwin"]
 match-architectures = ["x86_64"]
 KARGS
 
 # ── Kernel Arguments: Intel GPU + PCIe power savings (MacBookAir7,2 / Broadwell) ──
 # PSR: Panel Self Refresh — cuts eDP link power when framebuffer is static
 # DC: Display power states (DC5/DC6 deepest)
-# FBC: Frame Buffer Compression — compresses framebuffer in VRAM
-# GuC/HuC: GPU firmware for power management + VA-API
-# pcie_aspm=active: enables ASPM only on devices that support it
+# FBC is on by default on Broadwell; GuC does not exist on Broadwell
+# (kernel: "GuC is not supported!") and VA-API (iHD) works without it.
+# pcie_aspm.policy=powersave: ASPM L0s/L1 on links that support it.
+# ("pcie_aspm=active" is not a valid value: only off/force are accepted.)
 cat > /usr/lib/bootc/kargs.d/20-macbook-power.toml <<'KARGS'
 kargs = [
   "i915.enable_psr=1",
   "i915.enable_dc=2",
-  "i915.enable_fbc=1",
-  "i915.enable_guc=2",
-  "pcie_aspm=active",
+  "pcie_aspm.policy=powersave",
   "mem_sleep_default=deep"
 ]
 match-architectures = ["x86_64"]
 KARGS
 
-# ── Kernel Arguments: NVMe + USB power savings ──
-# NVMe PS3 allowed (~55ms resume) but not PS4 (causes hangs on some MacBook SSDs)
+# ── Kernel Arguments: USB power savings ──
 # USB autosuspend after 5s (bcm5974 trackpad excluded via udev rule)
+# The MacBookAir7,2 SSD is AHCI (144d:a801), not NVMe: no nvme_core tuning.
 cat > /usr/lib/bootc/kargs.d/30-macbook-hardware.toml <<'KARGS'
 kargs = [
-  "nvme_core.default_ps_max_latency_us=55000",
   "usbcore.autosuspend=5"
 ]
 match-architectures = ["x86_64"]

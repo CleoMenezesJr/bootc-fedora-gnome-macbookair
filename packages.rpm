@@ -37,6 +37,7 @@ gsl
 libconfig
 popt
 zram-generator-defaults
+systemd-oomd-defaults
 zip
 
 # ── Printing (CUPS + driverless/IPP Everywhere) ────────────────────
