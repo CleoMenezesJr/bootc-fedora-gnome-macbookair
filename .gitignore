@@ -4,3 +4,4 @@ output/
 *.raw
 *.vmdk
 cosign.key
+docs/
