@@ -20,6 +20,7 @@ compsize
 
 # ── System utilities ───────────────────────────────────────────────
 tuned
+glibc-langpack-en
 tuned-ppd
 bc
 git
