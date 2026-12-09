@@ -124,6 +124,7 @@ COPY sysctl-zram.conf /usr/lib/sysctl.d/99-zram.conf
 COPY mbpfan.conf /etc/mbpfan.conf
 # ── Power management: tuned custom profile ──
 COPY tuned-macbook-profile/tuned.conf /usr/lib/tuned/profiles/macbook-profile/tuned.conf
+COPY tuned-macbook-battery-profile/tuned.conf /usr/lib/tuned/profiles/macbook-profile-battery/tuned.conf
 
 # ── System configuration & kernel module installation ──
 RUN <<SYSCONFIG
@@ -320,9 +321,12 @@ cp -v mbpfan.service /usr/lib/systemd/system/mbpfan.service
 cd /
 rm -rf /tmp/mbpfan
 
-# ── tuned-ppd: map GNOME's "Balanced" mode (AC and battery) to macbook-profile ──
-sed -i 's/^balanced=balanced\(-battery\)\?$/balanced=macbook-profile/' /etc/tuned/ppd.conf
-grep -c '^balanced=macbook-profile$' /etc/tuned/ppd.conf | grep -qx 2
+# ── tuned-ppd: map GNOME's "Balanced" mode to macbook-profile on AC and to
+#    macbook-profile-battery (no turbo) on battery ──
+sed -i -e '/^\[profiles\]/,/^\[/ s/^balanced=balanced$/balanced=macbook-profile/' \
+       -e '/^\[battery\]/,$ s/^balanced=balanced-battery$/balanced=macbook-profile-battery/' /etc/tuned/ppd.conf
+grep -qx 'balanced=macbook-profile' /etc/tuned/ppd.conf
+grep -qx 'balanced=macbook-profile-battery' /etc/tuned/ppd.conf
 
 # ── GNOME system defaults via dconf ──
 echo "▸ Configuring GNOME system defaults"
