@@ -292,6 +292,9 @@ dnf5 -y install \
     "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
 # Remove rawhide repos to prevent fc45 packages being pulled on Fedora 44
 find /etc/yum.repos.d/ -name '*rawhide*' -delete
+# Ghostty terminal: not in Fedora repos nor on Flathub, so use the scottames COPR
+curl -LsSf -o /etc/yum.repos.d/_copr_scottames-ghostty.repo \
+    "https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedora-$(rpm -E %fedora)/scottames-ghostty-fedora-$(rpm -E %fedora).repo"
 grep -v '^\s*#' /tmp/packages.rpm | grep -v '^\s*$' | xargs dnf5 install -y --refresh
 dnf5 remove -y gnome-tour
 
@@ -344,13 +347,6 @@ cat > /etc/dconf/db/local.d/02-keyboard <<'DCONF_KEYBOARD'
 sources=[('xkb', 'latam')]
 xkb-options=['apple:alupckeys']
 DCONF_KEYBOARD
-# Disable GNOME Software automatic updates + reboot to prevent unexpected reboots.
-# Updates are managed manually via: sudo bootc upgrade && sudo reboot
-cat > /etc/dconf/db/local.d/01-gnome-software <<'DCONF_SOFTWARE'
-[org/gnome/software]
-download-updates=false
-apply-updates=false
-DCONF_SOFTWARE
 # Mutter experimental features (GNOME 51 schema): individual boolean keys.
 # scale-monitor-framebuffer promoted to stable in GNOME 50 — no longer needed.
 # kms-modifiers: i915 performance; autoclose-xwayland: terminate when no X11 clients.

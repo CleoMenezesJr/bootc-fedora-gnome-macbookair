@@ -18,6 +18,8 @@ Immutable Fedora 45 image with GNOME Shell 51, tailored for MacBook Air hardware
 | **Video Accel** | `libva-intel-media-driver` (VA-API) |
 | **Printing** | CUPS (socket-activated) + `cups-filters`, driverless IPP Everywhere via Avahi/`nss-mdns` |
 | **Flatpaks** | User-level (`--user`) via first-login bootstrap |
+| **Terminal** | [Ghostty](https://ghostty.org) via [scottames/ghostty](https://copr.fedorainfracloud.org/coprs/scottames/ghostty/) COPR |
+| **App Store** | [Bazaar](https://github.com/kolunmi/bazaar) (Flatpak) instead of GNOME Software |
 
 ## File Structure
 

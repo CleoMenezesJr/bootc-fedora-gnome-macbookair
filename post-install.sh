@@ -21,6 +21,7 @@ flatpak install --user --noninteractive flathub \
     com.mattjakeman.ExtensionManager \
     dev.geopjr.Tuba \
     io.github.diegopvlk.Cine \
+    io.github.kolunmi.Bazaar \
     io.neovim.nvim \
     net.nokyan.Resources \
     org.gnome.Calculator \

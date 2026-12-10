@@ -4,7 +4,7 @@
 
 # ── Desktop essentials ──────────────────────────────────────────────
 flatpak
-gnome-software
+ghostty
 gnome-backgrounds
 nautilus
 xdg-utils
