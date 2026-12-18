@@ -26,7 +26,7 @@ flatpak install --user --noninteractive flathub \
     net.nokyan.Resources \
     org.gnome.Calculator \
     org.gnome.Characters \
-    org.gnome.Clocks \
+    org.gnome.clocks \
     org.gnome.Evince \
     org.gnome.Fractal \
     org.gnome.Logs \

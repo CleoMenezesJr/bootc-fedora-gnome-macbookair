@@ -1,0 +1,7 @@
+# Keep USB controllers from waking the MacBook out of suspend.
+# Spurious wakeups come from XHC1 (USB 3.0, 0000:00:14.0) and, on some A1466
+# models, EHC1/EHC2 (USB 2.0). Setting power/wakeup on the PCI device also
+# sets its ACPI wakeup state in /proc/acpi/wakeup, and unlike writing to that
+# file (which toggles) this is idempotent. Lid and power button still wake.
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{class}=="0x0c0330", ATTR{power/wakeup}="disabled"
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{class}=="0x0c0320", ATTR{power/wakeup}="disabled"

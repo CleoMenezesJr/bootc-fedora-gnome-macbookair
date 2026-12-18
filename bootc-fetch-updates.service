@@ -1,0 +1,19 @@
+# Download and stage the newest image without rebooting.
+# The staged deployment is applied at the next shutdown/reboot
+# (ostree-finalize-staged), so updates never force a reboot.
+# Replaces the masked bootc-fetch-apply-updates.timer, which runs
+# `bootc upgrade --apply` and reboots on its own.
+
+[Unit]
+Description=Download and stage bootc updates (applied on next reboot)
+Documentation=man:bootc-upgrade(8)
+# Only on AC power: the download and ostree checkout are heavy on battery.
+ConditionACPower=true
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bootc upgrade --quiet
+Nice=19
+IOSchedulingClass=idle

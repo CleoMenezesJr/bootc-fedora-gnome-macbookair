@@ -1,0 +1,13 @@
+# The image is rebuilt twice a day in CI; checking every 6h is enough.
+# Persistent=true runs a missed check after resume or boot.
+
+[Unit]
+Description=Periodically download and stage bootc updates
+
+[Timer]
+OnCalendar=*-*-* 00/6:00:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

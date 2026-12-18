@@ -32,7 +32,7 @@ Immutable Fedora 45 image with GNOME Shell 51, tailored for MacBook Air hardware
 | `config.toml` | Anaconda kickstart config for ISO generation |
 | `hid-apple.conf` | MacBook keyboard driver configuration |
 | `dracut-optimize.conf` | Initramfs tuning: FaceTimeHD firmware, early drivers, no NFS |
-| `suspend-fix.service` | Fixes MacBook spurious wakeup from suspend |
+| `95-usb-wakeup.rules` | Stops USB controllers from waking the MacBook from suspend |
 | `tuned-macbook-profile/` | Custom tuned profile used by GNOME's "Balanced" power mode on AC |
 | `tuned-macbook-battery-profile/` | Same profile on battery, without CPU turbo |
 | `.github/workflows/build-image.yml` | Daily CI/CD build (02:00 UTC), rechunked for small updates |
@@ -42,7 +42,7 @@ Immutable Fedora 45 image with GNOME Shell 51, tailored for MacBook Air hardware
 - **Broadcom WiFi**: `kmod-wl` built against the image kernel, ready to use out of the box.
 - **FaceTimeHD Camera**: Kernel module + firmware baked into the image.
 - **Keyboard**: `hid_apple` configured with `fnmode=2` (F-keys default) and `iso_layout=1` (ISO, Spanish layout).
-- **Suspend Fix**: Disables XHC1/EHC1/EHC2 ACPI wakeup to prevent spurious wake from sleep; `lid-wakeup-guard` re-suspends if the lid is still closed after a wakeup.
+- **Suspend Fix**: a udev rule disables XHC1/EHC1/EHC2 wakeup to prevent spurious wake from sleep; `lid-wakeup-guard` re-suspends if the lid is still closed after a wakeup and disables lid wakeup after repeated spurious wakeups.
 - **Battery**: custom `tuned` profiles (applied by GNOME's "Balanced" mode via `tuned-ppd`; turbo off on battery), i915 PSR/DC, PCIe ASPM, HDA power save and `libva-intel-media-driver` for hardware video decoding.
 - **Thermals**: [`mbpfan`](https://github.com/linux-on-mac/mbpfan) (built from source v2.4.0) enabled with a custom fan curve for better heat management.
 - **Kernel**: `acpi_osi` arguments for improved ACPI/Power management compatibility.
@@ -55,6 +55,8 @@ Flatpak applications are installed automatically as `--user` on the first graphi
 ## How to Update
 
 The image is rebuilt daily at 02:00 UTC and rechunked into reproducible, package-based layers, so `bootc upgrade` only downloads what actually changed.
+
+`bootc-fetch-updates.timer` checks every 6 hours while on AC power, downloads and stages any new image, and never reboots: the update is applied on the next shutdown or reboot. The stock `bootc-fetch-apply-updates.timer`, which reboots on its own, is masked.
 
 ```bash
 # Check for updates

@@ -1,5 +1,6 @@
 # Prevent bcm5974 trackpad from entering USB autosuspend
+# MacBookAir7,2 keyboard/trackpad is 05ac:0291 (0290 ANSI, 0291 ISO, 0292 JIS).
 # The autosuspend can cause trackpad disconnect after S3 resume
 # and add latency on first touch after idle period
 # Cost: ~10-20mW when idle (negligible)
-ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05ac", ATTR{idProduct}=="026*", ATTR{power/autosuspend}="-1"
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05ac", ATTR{idProduct}=="029[0-2]", ATTR{power/autosuspend}="-1"

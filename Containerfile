@@ -98,14 +98,13 @@ COPY 91-leds.rules /usr/lib/udev/rules.d/91-leds.rules
 COPY 92-trackpad-autosuspend.rules /usr/lib/udev/rules.d/92-trackpad-autosuspend.rules
 # ── Udev: prevent Thunderbolt switch from entering D3cold ──
 COPY 94-thunderbolt-pm.rules /usr/lib/udev/rules.d/94-thunderbolt-pm.rules
-# ── Suspend: disable spurious wakeup sources (XHC1, EHC1, EHC2) ──
-COPY suspend-fix.service /usr/lib/systemd/system/suspend-fix.service
+# ── Udev: USB controllers (XHC1, EHC1, EHC2) cannot wake from suspend ──
+COPY 95-usb-wakeup.rules /usr/lib/udev/rules.d/95-usb-wakeup.rules
 # ── Suspend: Broadcom wl WiFi interface reset ──
 COPY --chmod=755 wl-suspend.sh /usr/bin/wl-suspend.sh
 COPY wl-suspend.service /usr/lib/systemd/system/wl-suspend.service
-# ── Suspend: stop heavy services before sleep for fast resume ──
-COPY --chmod=755 sleep-helpers.sh /usr/bin/sleep-helpers.sh
-COPY sleep-helpers.service /usr/lib/systemd/system/sleep-helpers.service
+# ── Suspend: stop rpm-ostreed before sleep for fast resume ──
+COPY rpm-ostreed-sleep.conf /usr/lib/systemd/system/rpm-ostreed.service.d/10-stop-on-sleep.conf
 # ── Resume: restart macbook-lighter after user.slice is thawed ──
 COPY --chmod=755 resume-lighter.sh /usr/bin/resume-lighter.sh
 COPY resume-lighter.service /usr/lib/systemd/system/resume-lighter.service
@@ -113,6 +112,8 @@ COPY resume-lighter.service /usr/lib/systemd/system/resume-lighter.service
 COPY sleep.conf /usr/lib/systemd/sleep.conf.d/macbook.conf
 COPY logind.conf /usr/lib/systemd/logind.conf.d/macbook.conf
 # ── Lid wakeup guard: re-suspend if lid is still closed ──
+# logind would also re-suspend after HoldoffTimeoutSec, but only the guard
+# disables LID0 wakeup after repeated spurious wakeups (battery protection).
 COPY --chmod=755 lid-wakeup-guard.sh /usr/bin/lid-wakeup-guard.sh
 COPY lid-wakeup-guard.service /usr/lib/systemd/system/lid-wakeup-guard.service
 # ── Udev: re-enable LID0 wakeup when lid opens ──
@@ -125,6 +126,9 @@ COPY mbpfan.conf /etc/mbpfan.conf
 # ── Power management: tuned custom profile ──
 COPY tuned-macbook-profile/tuned.conf /usr/lib/tuned/profiles/macbook-profile/tuned.conf
 COPY tuned-macbook-battery-profile/tuned.conf /usr/lib/tuned/profiles/macbook-profile-battery/tuned.conf
+# ── Updates: download + stage on AC every 6h, applied on next reboot ──
+COPY bootc-fetch-updates.service /usr/lib/systemd/system/bootc-fetch-updates.service
+COPY bootc-fetch-updates.timer /usr/lib/systemd/system/bootc-fetch-updates.timer
 
 # ── System configuration & kernel module installation ──
 RUN <<SYSCONFIG
@@ -290,7 +294,7 @@ echo "▸ Installing RPM packages from packages.rpm"
 dnf5 -y install \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
     "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
-# Remove rawhide repos to prevent fc45 packages being pulled on Fedora 44
+# Remove rawhide repos so packages always come from the image's Fedora release
 find /etc/yum.repos.d/ -name '*rawhide*' -delete
 # Ghostty terminal: not in Fedora repos nor on Flathub, so use the scottames COPR
 curl -LsSf -o /etc/yum.repos.d/_copr_scottames-ghostty.repo \
@@ -303,7 +307,6 @@ echo "▸ Installing macbook-lighter from source"
 git clone --depth 1 https://github.com/CleoMenezesJr/macbook-lighter.git /tmp/macbook-lighter
 cd /tmp/macbook-lighter
 make install DESTDIR=/
-sed -i 's/^ML_DEBUG=false/ML_DEBUG=true/' /etc/macbook-lighter.conf
 cd / && rm -rf /tmp/macbook-lighter
 
 # ── Install weather-oclock GNOME extension ──
@@ -407,7 +410,9 @@ echo "▸ Configuring systemd services"
 # Mask unnecessary services
 # systemd-remount-fs: bootc manages root mount options via initrd, not fstab
 # rpc-gssd: NFS GSS security daemon, not needed on a desktop MacBook
-# bootc-fetch-apply-updates.timer: prevents unexpected automatic reboots (updates managed manually)
+# bootc-fetch-apply-updates.timer: it reboots on its own; bootc-fetch-updates.timer
+#   only downloads and stages, and the update applies on the next reboot
+# ModemManager: no cellular modem on the MacBook Air
 # tracker-miner-fs/extract: indexer I/O not worth the benefit on lightweight desktop
 systemctl mask \
  systemd-remount-fs.service \
@@ -415,7 +420,8 @@ systemctl mask \
  chronyd.service \
  bootc-fetch-apply-updates.timer \
  tracker-miner-fs-3.service \
- tracker-extract-3.service
+ tracker-extract-3.service \
+ ModemManager.service
 
 # Enable system-wide hardware services
 # powertop.service removed — replaced by tuned custom profile
@@ -427,11 +433,10 @@ systemctl enable \
  mbpfan.service \
  tuned.service \
  tuned-ppd.service \
- suspend-fix.service \
  wl-suspend.service \
- sleep-helpers.service \
  lid-wakeup-guard.service \
  resume-lighter.service \
+ bootc-fetch-updates.timer \
  cups.socket \
  cups.path
 
@@ -445,13 +450,6 @@ systemctl --global enable \
     macbook-lighter.service \
     post-install.service
 
-
-# ── FacetimeHD: silence optional firmware load error ──
-# The facetimehd module loads firmware.bin successfully but also tries
-# to load 1871_01XX.dat (an optional calibration file). Since that file
-# doesn't exist, the kernel logs an error each boot and on S3 resume.
-# Create a symlink so the kernel finds the file and doesn't log the error.
-ln -sf firmware.bin /usr/lib/firmware/facetimehd/1871_01XX.dat
 
 # ── Final cleanup ──
 echo "▸ Final cleanup for bootc compliance"
