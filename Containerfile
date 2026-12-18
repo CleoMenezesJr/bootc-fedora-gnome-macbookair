@@ -114,6 +114,7 @@ COPY logind.conf /usr/lib/systemd/logind.conf.d/macbook.conf
 # ── Lid wakeup guard: re-suspend if lid is still closed ──
 # logind would also re-suspend after HoldoffTimeoutSec, but only the guard
 # disables LID0 wakeup after repeated spurious wakeups (battery protection).
+# Candidate to replace with logind alone; see the note in lid-wakeup-guard.sh.
 COPY --chmod=755 lid-wakeup-guard.sh /usr/bin/lid-wakeup-guard.sh
 COPY lid-wakeup-guard.service /usr/lib/systemd/system/lid-wakeup-guard.service
 # ── Udev: re-enable LID0 wakeup when lid opens ──
