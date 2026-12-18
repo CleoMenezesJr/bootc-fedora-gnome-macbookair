@@ -41,7 +41,7 @@ Immutable Fedora 45 image with GNOME Shell 51, tailored for MacBook Air hardware
 
 - **Broadcom WiFi**: `kmod-wl` built against the image kernel, ready to use out of the box.
 - **FaceTimeHD Camera**: Kernel module + firmware baked into the image.
-- **Keyboard**: `hid_apple` configured with `fnmode=2` (F-keys default) and `iso_layout=0` (ANSI).
+- **Keyboard**: `hid_apple` configured with `fnmode=2` (F-keys default) and `iso_layout=1` (ISO, Spanish layout).
 - **Suspend Fix**: Disables XHC1/EHC1/EHC2 ACPI wakeup to prevent spurious wake from sleep; `lid-wakeup-guard` re-suspends if the lid is still closed after a wakeup.
 - **Battery**: custom `tuned` profiles (applied by GNOME's "Balanced" mode via `tuned-ppd`; turbo off on battery), i915 PSR/DC, PCIe ASPM, HDA power save and `libva-intel-media-driver` for hardware video decoding.
 - **Thermals**: [`mbpfan`](https://github.com/linux-on-mac/mbpfan) (built from source v2.4.0) enabled with a custom fan curve for better heat management.

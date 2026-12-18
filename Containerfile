@@ -252,10 +252,10 @@ printf '[Journal]\nStorage=persistent\n' > /usr/lib/systemd/journald.conf.d/pers
 echo "▸ Setting timezone to America/Santiago"
 ln -sf /usr/share/zoneinfo/America/Santiago /etc/localtime
 
-# ── Keyboard layout: Spanish (Latin American / MacBook) ──
-echo "▸ Configuring keyboard layout (latam, apple_laptop)"
+# ── Keyboard layout: Spanish (Spain, ISO MacBook keycaps) ──
+echo "▸ Configuring keyboard layout (es)"
 cat > /etc/vconsole.conf <<'VCONSOLE'
-KEYMAP=latam
+KEYMAP=es
 VCONSOLE
 
 # ── Cleanup builder artifacts ──
@@ -344,8 +344,18 @@ enabled-extensions=['weatheroclock@CleoMenezesJr.github.io', 'macbook-lighter@cl
 DCONF_EXTENSIONS
 cat > /etc/dconf/db/local.d/02-keyboard <<'DCONF_KEYBOARD'
 [org/gnome/desktop/input-sources]
-sources=[('xkb', 'latam')]
+sources=[('xkb', 'es')]
 xkb-options=['apple:alupckeys']
+
+# Fn+F3 (Mission Control → KEY_SCALE → XF86LaunchA) opens the window overview;
+# Fn+F4 (Launchpad → KEY_DASHBOARD → XF86LaunchB) opens the app grid.
+[org/gnome/shell/keybindings]
+toggle-overview=['XF86LaunchA']
+toggle-application-view=['<Super>a', 'XF86LaunchB']
+# macOS-style screenshots (no Print key on the MacBook): Cmd+Shift+3 full screen,
+# Cmd+Shift+4 / Cmd+Shift+5 open the screenshot UI (area selection, recording).
+screenshot=['<Shift>Print', '<Shift><Super>3']
+show-screenshot-ui=['Print', '<Shift><Super>4', '<Shift><Super>5']
 DCONF_KEYBOARD
 # Mutter experimental features (GNOME 51 schema): individual boolean keys.
 # scale-monitor-framebuffer promoted to stable in GNOME 50 — no longer needed.
