@@ -110,6 +110,7 @@ COPY --chmod=755 resume-lighter.sh /usr/bin/resume-lighter.sh
 COPY resume-lighter.service /usr/lib/systemd/system/resume-lighter.service
 # ── Suspend-then-hibernate: S3 first, hibernate after 60min ──
 COPY sleep.conf /usr/lib/systemd/sleep.conf.d/macbook.conf
+COPY systemd-suspend-no-freeze.conf /usr/lib/systemd/system/systemd-suspend.service.d/10-no-user-freeze.conf
 COPY logind.conf /usr/lib/systemd/logind.conf.d/macbook.conf
 # ── Lid wakeup guard: re-suspend if lid is still closed ──
 # logind would also re-suspend after HoldoffTimeoutSec, but only the guard
@@ -127,6 +128,7 @@ COPY mbpfan.conf /etc/mbpfan.conf
 # ── Power management: tuned custom profile ──
 COPY tuned-macbook-profile/tuned.conf /usr/lib/tuned/profiles/macbook-profile/tuned.conf
 COPY tuned-macbook-battery-profile/tuned.conf /usr/lib/tuned/profiles/macbook-profile-battery/tuned.conf
+COPY tuned-macbook-performance-profile/tuned.conf /usr/lib/tuned/profiles/macbook-profile-performance/tuned.conf
 # ── Updates: download + stage on AC every 6h, applied on next reboot ──
 COPY bootc-fetch-updates.service /usr/lib/systemd/system/bootc-fetch-updates.service
 COPY bootc-fetch-updates.timer /usr/lib/systemd/system/bootc-fetch-updates.timer
@@ -329,10 +331,13 @@ cd /
 rm -rf /tmp/mbpfan
 
 # ── tuned-ppd: map GNOME's "Balanced" mode to macbook-profile on AC and to
-#    macbook-profile-battery (no turbo) on battery ──
+#    macbook-profile-battery (no turbo) on battery; "Performance" to
+#    macbook-profile-performance (keeps the zram swappiness) ──
 sed -i -e '/^\[profiles\]/,/^\[/ s/^balanced=balanced$/balanced=macbook-profile/' \
+       -e '/^\[profiles\]/,/^\[/ s/^performance=throughput-performance$/performance=macbook-profile-performance/' \
        -e '/^\[battery\]/,$ s/^balanced=balanced-battery$/balanced=macbook-profile-battery/' /etc/tuned/ppd.conf
 grep -qx 'balanced=macbook-profile' /etc/tuned/ppd.conf
+grep -qx 'performance=macbook-profile-performance' /etc/tuned/ppd.conf
 grep -qx 'balanced=macbook-profile-battery' /etc/tuned/ppd.conf
 
 # ── GNOME system defaults via dconf ──

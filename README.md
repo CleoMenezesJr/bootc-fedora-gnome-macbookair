@@ -47,11 +47,13 @@ Immutable Fedora 45 image with GNOME Shell 51, tailored for MacBook Air hardware
 | `wl-suspend.sh` / `.service` | Resets Broadcom WiFi around suspend |
 | `resume-lighter.sh` / `.service` | Restarts macbook-lighter after resume |
 | `rpm-ostreed-sleep.conf` | Stops `rpm-ostreed` before sleep for a fast resume |
+| `systemd-suspend-no-freeze.conf` | Skips the `user.slice` freeze that made suspend fail while a process was blocked on the Flatpak document portal |
 | `bootc-fetch-updates.service` / `.timer` | Background download of image updates |
 | `zram-generator.conf`, `sysctl-zram.conf` | zram compression and VM tuning |
 | `mbpfan.conf` | Fan curve |
 | `tuned-macbook-profile/` | Custom tuned profile used by GNOME's "Balanced" power mode on AC |
 | `tuned-macbook-battery-profile/` | Same profile on battery, without CPU turbo |
+| `tuned-macbook-performance-profile/` | GNOME's "Performance" mode: `throughput-performance` keeping the zram swappiness |
 | `.github/workflows/build-image.yml` | CI build twice a day (02:00 and 14:00 UTC) and on push, rechunked for small updates |
 
 ## MacBook-Specific Features
