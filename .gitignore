@@ -5,3 +5,4 @@ output/
 *.vmdk
 cosign.key
 docs/
+.claude/worktrees/

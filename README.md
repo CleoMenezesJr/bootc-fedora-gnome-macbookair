@@ -85,11 +85,11 @@ sudo bootc upgrade --check
 # Download and stage the upgrade
 sudo bootc upgrade
 
+# See which packages the staged upgrade changes
+rpm-ostree db diff
+
 # Reboot to apply
 sudo reboot
-
-# After reboot, verify updated packages
-rpm-ostree db diff
 ```
 
 ## How to Build Locally
@@ -131,7 +131,7 @@ bootc status
 sudo bootc rollback
 
 # Switch to this image (if already on bootc)
-sudo bootc switch ghcr.io/CleoMenezesJr/bootc-fedora-gnome-macbookair:latest
+sudo bootc switch ghcr.io/cleomenezesjr/bootc-fedora-gnome-macbookair:latest
 ```
 
 ## Rebasing from Fedora Atomic (Silverblue/Kinoite)
@@ -149,6 +149,12 @@ Then, execute the rebase command directly from the container registry:
 sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/cleomenezesjr/bootc-fedora-gnome-macbookair:latest
 systemctl reboot
 ```
+
+## Planned: systemd-boot + UKI
+
+The image boots with GRUB and the ostree backend. bootc only supports systemd-boot with its composefs backend, and moving an installed system to that backend still requires a reinstall (checked December 2026, bootc 1.17).
+
+Adopt it once bootc supports the transition in place, keeping `/etc` and `/var`. Track it in the [bootc composefs docs](https://bootc.dev/bootc/bootc-composefs.7.html) ("Future work") and [bootc#404](https://github.com/bootc-dev/bootc/issues/404).
 
 ## Credits
 
